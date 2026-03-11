@@ -121,14 +121,14 @@ export default function Home() {
             <DetectorCard
               name="Unchecked felt252 overflow"
               severity="medium"
-              confidence="high"
+              confidence="low"
               trigger="Arithmetic on felt252 without range check or bounded cast"
               safePattern={<>Use <code>u256</code> or wrap with <code>check_range</code> before arithmetic</>}
             />
             <DetectorCard
               name="Division before multiplication"
               severity="medium"
-              confidence="high"
+              confidence="medium"
               trigger="Division operation precedes multiplication in the same expression context"
               safePattern={<>Reorder to multiply first: <code>(a * b) / c</code></>}
             />
@@ -139,14 +139,14 @@ export default function Home() {
             <DetectorCard
               name="Missing caller validation on state mutation"
               severity="high"
-              confidence="medium"
+              confidence="low"
               trigger={<>External function writes to storage without <code>get_caller_address</code> assertion</>}
               safePattern={<>Assert <code>get_caller_address() == owner</code> before <code>storage_write</code></>}
             />
             <DetectorCard
               name="Unprotected initializer"
               severity="high"
-              confidence="high"
+              confidence="medium"
               trigger="Constructor or initializer function callable more than once without guard"
               safePattern={<>Use <code>initialized</code> storage flag with assertion at entry</>}
             />
@@ -182,7 +182,7 @@ export default function Home() {
             <DetectorCard
               name="Write after external call"
               severity="high"
-              confidence="high"
+              confidence="medium"
               trigger="Storage write occurs after an external contract call without reentrancy guard"
               safePattern="Checks-effects-interactions: write state before external calls"
             />
@@ -238,17 +238,125 @@ export default function Home() {
               </div>
               <div className="cliFlag">
                 <code className="cliFlagName">--strict</code>
-                <span className="cliFlagDesc">Treat all warnings as errors. Exit non-zero on any finding.</span>
+                <span className="cliFlagDesc">No fallback downgrades for unknown Sierra types. Strict type handling mode.</span>
               </div>
               <div className="cliFlag">
                 <code className="cliFlagName">--plugin &lt;path&gt;</code>
                 <span className="cliFlagDesc">Load a custom detector plugin from the given path.</span>
+              </div>
+              <div className="cliFlag">
+                <code className="cliFlagName">--manifest &lt;PATH&gt;</code>
+                <span className="cliFlagDesc">Path to Scarb.toml for workspace-aware artifact discovery.</span>
+              </div>
+              <div className="cliFlag">
+                <code className="cliFlagName">--verbose / -v</code>
+                <span className="cliFlagDesc">Enable verbose output with additional diagnostic information.</span>
+              </div>
+              <div className="cliFlag">
+                <code className="cliFlagName">--quiet / -q</code>
+                <span className="cliFlagDesc">Suppress all output except findings and errors.</span>
+              </div>
+              <div className="cliFlag">
+                <code className="cliFlagName">--no-color</code>
+                <span className="cliFlagDesc">Disable colored output for non-terminal environments.</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="cliSubcommands reveal reveal-d3">
+            <h3 className="cliFlagsTitle">Subcommands</h3>
+            <div className="cliSubcommandGrid">
+              <div className="terminal terminalCompact">
+                <div className="terminalHeader">
+                  <span className="terminalDot terminalDotRed"></span>
+                  <span className="terminalDot terminalDotYellow"></span>
+                  <span className="terminalDot terminalDotGreen"></span>
+                  <span className="terminalTitle">detect-diff</span>
+                </div>
+                <div className="terminalBody">
+                  <pre><code><span className="termPrompt">$</span> shdr detect-diff \{"\n"}    old.json new.json{"\n\n"}<span className="termMuted">Compare findings between two{"\n"}artifact versions by fingerprint.{"\n"}Shows added, removed, and{"\n"}unchanged findings.</span></code></pre>
+                </div>
+              </div>
+              <div className="terminal terminalCompact">
+                <div className="terminalHeader">
+                  <span className="terminalDot terminalDotRed"></span>
+                  <span className="terminalDot terminalDotYellow"></span>
+                  <span className="terminalDot terminalDotGreen"></span>
+                  <span className="terminalTitle">print</span>
+                </div>
+                <div className="terminalBody">
+                  <pre><code><span className="termPrompt">$</span> shdr print --mode callgraph \{"\n"}    ./target/dev/contract.json{"\n\n"}<span className="termMuted">7 structural printers:{"\n"}summary, callgraph,{"\n"}attack-surface, data-dependence,{"\n"}storage-layout, function-signatures,{"\n"}ir-dump</span></code></pre>
+                </div>
+              </div>
+              <div className="terminal terminalCompact">
+                <div className="terminalHeader">
+                  <span className="terminalDot terminalDotRed"></span>
+                  <span className="terminalDot terminalDotYellow"></span>
+                  <span className="terminalDot terminalDotGreen"></span>
+                  <span className="terminalTitle">list-detectors</span>
+                </div>
+                <div className="terminalBody">
+                  <pre><code><span className="termPrompt">$</span> shdr list-detectors{"\n\n"}<span className="termMuted">Lists all 71 detectors with{"\n"}severity, confidence, and{"\n"}description. Useful for{"\n"}--detectors/--exclude flag{"\n"}reference.</span></code></pre>
+                </div>
               </div>
             </div>
           </div>
 
           <div className="heroCtas" style={{ marginTop: 48 }}>
             <a href="#" className="btn btnOutline">View Documentation</a>
+          </div>
+        </div>
+      </section>
+
+      <div className="container"><hr className="divider" /></div>
+
+      {/* SCARB INTEGRATION */}
+      <section className="section" id="scarb">
+        <div className="container">
+          <p className="sectionLabel reveal">SCARB INTEGRATION</p>
+          <h2 className="sectionTitle reveal reveal-d1">Zero-Config Build Tool Plugin</h2>
+
+          <div className="ciGrid reveal reveal-d2">
+            <div>
+              <h3 className="ciBlockTitle">Scarb.toml Configuration</h3>
+              <div className="terminal terminalCompact">
+                <div className="terminalHeader">
+                  <span className="terminalDot terminalDotRed"></span>
+                  <span className="terminalDot terminalDotYellow"></span>
+                  <span className="terminalDot terminalDotGreen"></span>
+                  <span className="terminalTitle">Scarb.toml</span>
+                </div>
+                <div className="terminalBody">
+                  <pre><code><span className="termBlue">[tool.shadowhare]</span>{"\n"}<span className="termBlue">detectors</span> = [<span className="termAmber">&quot;all&quot;</span>]{"\n"}<span className="termBlue">exclude</span>  = [<span className="termAmber">&quot;felt252-overflow&quot;</span>]{"\n"}<span className="termBlue">severity</span> = <span className="termAmber">&quot;medium&quot;</span>{"\n"}<span className="termBlue">format</span>   = <span className="termAmber">&quot;sarif&quot;</span></code></pre>
+                </div>
+              </div>
+              <div className="terminal terminalCompact" style={{ marginTop: 16 }}>
+                <div className="terminalHeader">
+                  <span className="terminalDot terminalDotRed"></span>
+                  <span className="terminalDot terminalDotYellow"></span>
+                  <span className="terminalDot terminalDotGreen"></span>
+                  <span className="terminalTitle">terminal</span>
+                </div>
+                <div className="terminalBody">
+                  <pre><code><span className="termPrompt">$</span> scarb shadowhare{"\n"}<span className="termPrompt">$</span> scarb shdr  <span className="termMuted"># shorthand alias</span></code></pre>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <h3 className="ciBlockTitle">How It Works</h3>
+              <p className="ciBlockText">
+                Shadowhare ships plugin binaries <code>scarb-shadowhare</code> and <code>scarb-shdr</code> that
+                Scarb auto-discovers when installed. Running <code>scarb shadowhare</code> builds artifacts
+                and analyzes them in a single step with zero configuration required.
+              </p>
+              <h3 className="ciBlockTitle" style={{ marginTop: 32 }}>Manifest Override</h3>
+              <p className="ciBlockText">
+                Use the <code>--manifest &lt;PATH&gt;</code> flag to point to a specific <code>Scarb.toml</code> when
+                working outside the project root or in monorepo setups. The <code>[tool.shadowhare]</code> section
+                in your manifest controls detector selection, severity thresholds, and output format.
+              </p>
+            </div>
           </div>
         </div>
       </section>
@@ -336,6 +444,11 @@ export default function Home() {
               title="Deterministic Fingerprinting"
               text="Every finding is assigned a stable fingerprint based on detector ID, artifact hash, and pattern location. This enables repeatable baselines and regression control across builds."
             />
+            <TrustCard
+              icon={<><path d="M4 6H20M4 12H20M4 18H20" /><circle cx="8" cy="6" r="2" opacity="0.5" /><circle cx="14" cy="12" r="2" opacity="0.5" /><circle cx="10" cy="18" r="2" opacity="0.5" /></>}
+              title="Compatibility Tiers"
+              text="Three-tier Sierra version support: Tier 1 (~2.16) is fully supported with all detectors. Tier 2 (~2.15) has full analysis with minor limitations. Tier 3 (~2.14) provides best-effort coverage with graceful fallbacks."
+            />
           </div>
         </div>
       </section>
@@ -374,6 +487,7 @@ export default function Home() {
               <a href="#pipeline" className="footerLink">How It Works</a>
               <a href="#detectors" className="footerLink">Detectors</a>
               <a href="#cli" className="footerLink">CLI</a>
+              <a href="#scarb" className="footerLink">Scarb Integration</a>
               <a href="#ci" className="footerLink">CI Integration</a>
             </div>
             <div>
@@ -438,7 +552,7 @@ function PipelineStep({ icon, name, desc, isLast }) {
 function DetectorCard({ name, severity, confidence, trigger, safePattern }) {
   const severityLabels = { high: "High", medium: "Medium", low: "Low", info: "Info" };
   const severityClasses = { high: "chipHigh", medium: "chipMedium", low: "chipLow", info: "chipInfo" };
-  const confidenceClasses = { high: "chipConfidenceHigh", medium: "chipConfidenceMedium" };
+  const confidenceClasses = { high: "chipConfidenceHigh", medium: "chipConfidenceMedium", low: "chipConfidenceLow" };
 
   return (
     <div className="detectorCard">

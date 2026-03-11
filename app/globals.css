@@ -706,6 +706,23 @@ svg {
   border: 1px solid var(--border);
 }
 
+.chipConfidenceLow {
+  background: rgba(139, 148, 158, 0.05);
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+  opacity: 0.75;
+}
+
+.cliSubcommands {
+  margin-top: var(--sp-5);
+}
+
+.cliSubcommandGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: var(--sp-2);
+}
+
 /* ============================================
    TERMINAL BLOCK
    ============================================ */
@@ -1080,7 +1097,8 @@ svg {
   .detectorGrid,
   .cliFlagsGrid,
   .ciGrid,
-  .trustGrid {
+  .trustGrid,
+  .cliSubcommandGrid {
     grid-template-columns: 1fr;
   }
 
