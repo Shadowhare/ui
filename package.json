@@ -1,0 +1,19 @@
+{
+  "name": "shadowhare-ui",
+  "version": "1.0.0",
+  "private": true,
+  "contributors": [
+    "br0wnD3v",
+    "PixieDust0304"
+  ],
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start"
+  },
+  "dependencies": {
+    "next": "16.1.6",
+    "react": "19.2.3",
+    "react-dom": "19.2.3"
+  }
+}
